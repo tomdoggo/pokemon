@@ -9,6 +9,7 @@ def random_name():
     suffix = "".join(random.choices(string.ascii_lowercase + string.digits, k=6))
     return f"Bot_{suffix}"
 
+
 my_server_config = ServerConfiguration(
     "ws://127.0.0.1:8000/showdown/websocket",
     "http://127.0.0.1:8000/action.php?"
@@ -48,11 +49,14 @@ def print_battle_log(battle):
             target = ""
             if len(parts) > 4 and ":" in parts[4]:
                 target = parts[4].split(":")[1].strip()
-            print(f"  {user} 使用了 {move}" + (f" -> {target}" if target else ""))
+            line = f"  {user} used {move}"
+            if target:
+                line += f" -> {target}"
+            print(line)
 
         elif t in ("switch", "drag"):
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 上场! ({parts[3]})")
+            print(f"  {who} switched in! ({parts[3]})")
 
         elif t == "-damage":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
@@ -60,11 +64,11 @@ def print_battle_log(battle):
 
         elif t == "-heal":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 恢复至 HP: {parts[3]}")
+            print(f"  {who} healed to HP: {parts[3]}")
 
         elif t == "faint":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 倒下了!")
+            print(f"  {who} fainted!")
 
         elif t == "-supereffective":
             print(f"  效果拔群!")
@@ -77,18 +81,18 @@ def print_battle_log(battle):
 
         elif t == "-status":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 陷入了 {parts[3]} 状态!")
+            print(f"  {who} is now {parts[3]}!")
 
         elif t == "-boost":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 的 {parts[3]} 提升了 {parts[4]} 级!")
+            print(f"  {who}'s {parts[3]} rose by {parts[4]}!")
 
         elif t == "-unboost":
             who = parts[2].split(":")[1].strip() if ":" in parts[2] else parts[2]
-            print(f"  {who} 的 {parts[3]} 降低了 {parts[4]} 级!")
+            print(f"  {who}'s {parts[3]} fell by {parts[4]}!")
 
         elif t == "-weather":
-            print(f"  天气: {parts[2]}")
+            print(f"  天气: {tr_weather(parts[2])}")
 
         elif t == "win":
             print(f"\n{'=' * 60}")
